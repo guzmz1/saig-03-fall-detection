@@ -1,0 +1,192 @@
+{
+  "dataset": "DeZan/fall-detection (val split, MIT License)",
+  "model": "yolo11s-pose.pt (Ultralytics YOLO11-Pose, AGPL-3.0)",
+  "total_images": 111,
+  "fall_recall": 87.5,
+  "fall_tp": 63,
+  "fall_total": 72,
+  "sit_squat_fp_rate": 0.0,
+  "sit_squat_fp": 0,
+  "sit_squat_total": 17,
+  "walk_stand_fp_rate": 0.0,
+  "walk_stand_fp": 0,
+  "walk_stand_total": 22,
+  "all_normal_fp_rate": 0.0,
+  "avg_inference_ms": 50.2,
+  "p95_inference_ms": 64.8,
+  "estimated_alert_latency_sec": 10.05,
+  "pass_fall_recall_85": true,
+  "pass_sit_squat_fp_10": true,
+  "pass_latency_15s": true,
+  "missed_examples": [
+    {
+      "file": "fall002.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            189.8,
+            31.0,
+            458.5,
+            282.5
+          ],
+          "det_conf": 0.894,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 1.07,
+          "torso_angle_deg": 2.6,
+          "body_angle_deg": 21.1,
+          "reason": "PoseMLP小模型(倒地12%/站立2%/坐蹲86%, 倾角3°)"
+        }
+      ]
+    },
+    {
+      "file": "fall033.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            64.1,
+            13.7,
+            259.0,
+            141.3
+          ],
+          "det_conf": 0.874,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 1.53,
+          "torso_angle_deg": 54.5,
+          "body_angle_deg": 73.1,
+          "reason": "PoseMLP小模型(倒地11%/站立0%/坐蹲89%, 倾角54°)"
+        }
+      ]
+    },
+    {
+      "file": "fall037.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            29.9,
+            8.6,
+            189.9,
+            167.8
+          ],
+          "det_conf": 0.944,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 1.01,
+          "torso_angle_deg": 16.2,
+          "body_angle_deg": 33.3,
+          "reason": "PoseMLP小模型(倒地29%/站立2%/坐蹲69%, 倾角16°)"
+        }
+      ]
+    },
+    {
+      "file": "fall049.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            242.0,
+            199.7,
+            372.5,
+            384.2
+          ],
+          "det_conf": 0.924,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 0.71,
+          "torso_angle_deg": 4.6,
+          "body_angle_deg": 2.5,
+          "reason": "姿态小模型+物理直立护栏修正(倾角5°, 宽高比0.71)"
+        },
+        {
+          "person_idx": 2,
+          "bbox": [
+            524.1,
+            118.1,
+            637.9,
+            291.0
+          ],
+          "det_conf": 0.858,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 0.66,
+          "torso_angle_deg": 4.8,
+          "body_angle_deg": 3.9,
+          "reason": "PoseMLP小模型(倒地1%/站立0%/坐蹲99%, 倾角5°)"
+        }
+      ]
+    },
+    {
+      "file": "fall050.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            150.4,
+            344.8,
+            422.6,
+            480.0
+          ],
+          "det_conf": 0.905,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 2.01,
+          "torso_angle_deg": 45.8,
+          "body_angle_deg": 82.0,
+          "reason": "PoseMLP小模型(倒地5%/站立1%/坐蹲95%, 倾角46°)"
+        }
+      ]
+    },
+    {
+      "file": "fall051.jpg",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            197.5,
+            368.5,
+            480.2,
+            480.0
+          ],
+          "det_conf": 0.62,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 2.54,
+          "torso_angle_deg": 56.8,
+          "body_angle_deg": 76.6,
+          "reason": "PoseMLP小模型(倒地45%/站立1%/坐蹲54%, 倾角57°)"
+        }
+      ]
+    },
+    {
+      "file": "fall056.jpg",
+      "persons": []
+    },
+    {
+      "file": "not fallen033.png",
+      "persons": [
+        {
+          "person_idx": 1,
+          "bbox": [
+            172.3,
+            100.7,
+            232.0,
+            171.8
+          ],
+          "det_conf": 0.88,
+          "posture": "sit_squat",
+          "posture_zh": "坐/蹲正常动作",
+          "aspect_ratio": 0.84,
+          "torso_angle_deg": 1.8,
+          "body_angle_deg": 8.7,
+          "reason": "PoseMLP小模型(倒地27%/站立1%/坐蹲73%, 倾角2°)"
+        }
+      ]
+    }
+  ],
+  "sit_squat_fp_examples": [],
+  "walk_stand_fp_examples": []
+}
