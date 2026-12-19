@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+data/*.db-journal
+alerts/_video_test_tmp/
+alerts/ALT-*.jpg
+alerts/alerts_log.json
+*.log
+.DS_Store
+Thumbs.db
