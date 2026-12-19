@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>#03 街区有人晕倒、跌倒离线识别提示系统</title>
+  <link rel="stylesheet" href="/frontend/css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>#03 街区人员倒地 / 晕倒本地离线识别提示系统</h1>
+      <div class="sub">YOLO11s-Pose + PoseMLP 轻量骨架判定 · SQLite 持久化 · 支持前后端分离与离线运行</div>
+    </div>
+    <div class="header-actions">
+      <div class="compliance-bar">
+        合规：不做人脸/身份比对 · 结果仅作“提示”，进入人工复核
+      </div>
+      <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ 切换浅色</button>
+    </div>
+  </header>
+
+  <section class="metrics-strip">
+    <div class="metric-card"><div class="k">倒地召回率 (≥85%)</div><div class="v ok" id="mRecall">--</div></div>
+    <div class="metric-card"><div class="k">蹲/坐误报率 (≤10%)</div><div class="v ok" id="mSitFp">--</div></div>
+    <div class="metric-card"><div class="k">平均推理耗时</div><div class="v" id="mMs">--</div></div>
+    <div class="metric-card"><div class="k">倒地到提示 (≤15s)</div><div class="v ok" id="mLat">--</div></div>
+    <div class="metric-card"><div class="k">SQLite 提示/检测数</div><div class="v" id="mDbCount">--</div></div>
+  </section>
+
+  <!-- 手机端专用导航栏 -->
+  <nav class="mobile-tabs">
+    <button type="button" data-tab="controls" class="active" onclick="switchMobileTab('controls')">1. 选图与配置</button>
+    <button type="button" data-tab="viewer" onclick="switchMobileTab('viewer')">2. 识别画面</button>
+    <button type="button" data-tab="alerts" onclick="switchMobileTab('alerts')">3. 提示与复核</button>
+  </nav>
+
+  <main>
+    <!-- 左侧控制区 -->
+    <section class="card" id="panelControls">
+      <h2>1. 点位与参数配置</h2>
+      <div>
+        <label>摄像头点位（已入库 SQLite）</label>
+        <select id="cameraSelect"></select>
+      </div>
+      <div>
+        <label>自定义点位名称（可选，自动持久化到数据库）</label>
+        <input type="text" id="cameraCustom" placeholder="例如：江岸区黎黄陂路东口3号点位" />
+      </div>
+      <div>
+        <label>倒地持续提示阈值（秒，默认 10 秒）</label>
+        <input type="number" id="thresholdSec" value="10" min="1" max="60" step="1" />
+      </div>
+
+      <div class="vlm-box">
+        <label class="vlm-toggle-label">
+          <input type="checkbox" id="useLocalVlm" onchange="toggleVlmPanel()" />
+          <span><strong>启用本地 VLM/LLM 小模型辅助复核</strong></span>
+        </label>
+        <div class="vlm-hint">
+          按需开启：仅对疑似倒地/边界蹲弯动作调用本机离线小模型二次复核（代码锁死仅允许 127.0.0.1）。
+        </div>
+        <div id="vlmConfigPanel" class="vlm-panel">
+          <div>
+            <label>本机推理接口（Ollama / LM Studio）</label>
+            <input type="text" id="vlmBaseUrl" value="http://127.0.0.1:11434/v1" />
+          </div>
+          <div>
+            <label>本地多模态小模型名称</label>
+            <input type="text" id="vlmModel" value="qwen2.5vl:3b" />
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="secondary" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="testVlmConnection()">测试本地连接</button>
+            <span id="vlmHealthMsg" style="font-size:11px; color:var(--muted);">未检测</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>2. 现场换图测试（手机可拍照/选相册）</h2>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        点击或拖拽上传本地图片 (JPG/PNG)<br />
+        <small id="fileLabel">支持导师现场换图测试，绝不上传云端</small>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none" />
+
+      <div class="btn-row">
+        <button type="button" onclick="runSingleDetect(true)">单图即时检测（模拟满阈值提示）</button>
+        <button type="button" class="danger" id="btnRealtime" onclick="toggleRealtimeMonitor()">启动 10 秒实时持续监测</button>
+        <button type="button" class="secondary" onclick="resetTimer()">重置计时器</button>
+      </div>
+
+      <h2>3. 内置测试样本（一键切换）</h2>
+      <div class="sample-list" id="sampleList"></div>
+    </section>
+
+    <!-- 中间可视化结果区 -->
+    <section class="card" id="panelViewer">
+      <h2>实时骨架识别与姿态判定画面</h2>
+      <div class="timer-box">
+        <div class="timer-header">
+          <span id="timerStatus">等待上传图片或选择样本...</span>
+          <strong id="timerVal">0.0s / 10.0s</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="timerFill"></div></div>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <span style="color:var(--muted); font-size:14px;">请选择内置样本，或上传一张本地图片开始检测</span>
+      </div>
+
+      <div>
+        <h2 style="margin-bottom:8px;">检测目标与防误报依据（单图详情）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>目标</th>
+                <th>动作判定</th>
+                <th>宽高比</th>
+                <th>躯干倾角</th>
+                <th>判定依据（无身份信息）</th>
+              </tr>
+            </thead>
+            <tbody id="personTable">
+              <tr><td colspan="5" style="color:var(--muted);">暂无检测结果</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧提示记录与人工复核 -->
+    <section class="card" id="panelAlerts">
+      <h2>疑似倒地提示记录（SQLite 持久化）</h2>
+      <div class="db-badge" id="dbBadge">SQLite 数据库就绪...</div>
+      <div class="alerts-list" id="alertsList">
+        <div style="color:var(--muted); font-size:13px;">暂无提示记录。当检测到人员倒地且持续达到设定阈值（默认 10 秒）后，将在此生成包含截图、时间、点位的提示卡片并持久化至数据库。</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/frontend/js/app.js"></script>
+</body>
+</html>
