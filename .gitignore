@@ -10,3 +10,5 @@ alerts/alerts_log.json
 *.log
 .DS_Store
 Thumbs.db
+# Exclude >100MB OpenCLIP weight from GitHub push
+**/vit_b_32_local.pt
